@@ -66,6 +66,7 @@ pendientes en el navegador. Abrir `public/index.html` con doble clic también fu
 | Ciudades y pueblos | `public/data/places.js` | © OpenStreetMap |
 | **Mapa de cultivo 2022–2024** (única capa agrícola) | `public/tiles/cropland/` | **Proyecto TRANSCEND (UoM)**: imágenes HLS + clasificación supervisada Random Forest (machine learning), 30 m. Compuesto de los mapas anuales 2022, 2023 y 2024: cultivo cuando es cultivo en al menos 2 de los 3 años. Es el mapa que se valida |
 | Mapas de cultivo 2024, 2023 y 2022 (apagados al abrir) | `public/tiles/cropland_<año>/` | Mapas anuales TRANSCEND (UoM), para comparar con el compuesto |
+| Imagen falso color SWIR/NIR/Rojo (apagada al abrir) | `public/tiles/falsecolor/` (WebP) | HLS L30 v002 (NASA, vía Google Earth Engine), mediana ene–abr de las campañas 2022–2024 (2023–2025), Fmask; R = B6, G = B5, B = B4. Debajo de los mapas de cultivo, como apoyo a la validación |
 
 Las capas agrícolas del pre-survey (Living Lab/Perú, áreas clasificadas de Bolivia, TDPS) ya no se muestran, para
 que quede claro qué mapa se está validando.
@@ -126,7 +127,7 @@ Webgis/
 │   ├── js/tema.js        tema claro / oscuro
 │   ├── vendor/           Leaflet 1.9.4, Leaflet-Geoman 2.17
 │   ├── data/             capas vectoriales + meta.js + download/*.geojson
-│   ├── tiles/            teselas PNG (z5–z12): compuesto 2022–2024 y cada año
+│   ├── tiles/            teselas (z5–z12): cultivo 2022–2024 y cada año (PNG), falso color (WebP)
 │   └── assets/           logo
 ├── supabase/setup.sql    tabla, funciones y permisos del banco (PostGIS)
 ├── render.yaml           configuración de Render
@@ -144,6 +145,14 @@ python scripts/build_webgis_data.py "C:/Users/b61237cs/Documents/TRANSCEND/3_Fie
 El script lee `Bolivia/data/Bolivia_data.gpkg`, `Peru/data/Peru_data.gpkg`, `shared/shared_data.gpkg`
 y `shared/Cropland_{2022,2023,2024}_basin.tif` (copiados de `1_First_Derivable/Titicaca-new/result/<año>/`; con ellos
 crea el compuesto `shared/Cropland_2022_2024_basin.tif`), recorta a la cuenca, simplifica (≈ 10 m) y escribe `public/data/` y `public/tiles/`.
+
+La imagen en falso color se genera aparte, con Google Earth Engine (cuenta autenticada; ~8 min, ~22 MB):
+
+```
+pip install earthengine-api geopandas pillow
+python scripts/build_falsecolor_tiles.py --amostra   (solo estima el tamaño)
+python scripts/build_falsecolor_tiles.py
+```
 
 Notas: las geometrías están simplificadas para la web; para análisis use los GeoPackages originales.
 Las carreteras y localidades (OSM) vienen de `shared/osm_basin.gpkg`, descargado para toda la cuenca el 2 nov. 2026.

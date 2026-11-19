@@ -53,11 +53,13 @@ window.I18N = {
       cropland_2024: ['Mapa de cultivo 2024', 'TRANSCEND (UoM) · mapa anual, 30 m'],
       cropland_2023: ['Mapa de cultivo 2023', 'TRANSCEND (UoM) · mapa anual, 30 m'],
       cropland_2022: ['Mapa de cultivo 2022', 'TRANSCEND (UoM) · mapa anual, 30 m'],
+      falsecolor: ['Imagen falso color (SWIR/NIR/Rojo)', 'HLS (NASA) · mediana ene–abr 2023–2025, 30 m'],
     },
     cls: {
       mun: 'Municipio (Bolivia) / distrito (Perú)', basinLine: 'Límite de la cuenca',
       trunk: 'Carretera troncal nacional', primary: 'Carretera primaria', secondary: 'Carretera secundaria',
       city: 'Ciudad', town: 'Pueblo', cropland: 'Cultivo en 2 o más de los 3 años (2022–2024)', croplandYear: 'Cultivo en',
+      fcVeg: 'Vegetación verde (cultivos, bofedales)', fcSoil: 'Suelo desnudo / vegetación seca', fcWater: 'Agua (oscuro/azul)',
     },
     pp: {
       municipality: 'Municipio', district: 'Distrito', road: 'Carretera', place: 'Localidad',
@@ -163,6 +165,7 @@ window.I18N = {
         <li><b>Municipios y distritos</b>: Bolivia, municipios 2024; Perú, distritos (límites adm3, per_admin_boundaries). Se muestran los que tienen al menos 1 % de su superficie en la cuenca.</li>
         <li><b>Carreteras y localidades</b>: © colaboradores de OpenStreetMap (ODbL), extraídos el 2 nov. 2026.</li>
         <li><b>Mapa de cultivo 2022–2024</b>: producido por el proyecto TRANSCEND (The University of Manchester) con imágenes HLS (Harmonized Landsat Sentinel-2) y clasificación supervisada con el algoritmo de aprendizaje automático Random Forest; resolución de 30 m. Es un compuesto de los mapas anuales de 2022, 2023 y 2024: un píxel es cultivo cuando fue clasificado como cultivo en al menos 2 de los 3 años. Es el mapa que se valida en campo. Los mapas de cada año también están disponibles como capas (apagadas al abrir), para comparar.</li>
+        <li><b>Imagen falso color (SWIR/NIR/Rojo)</b>: mediana de las imágenes HLS Landsat (NASA, 30 m) de enero a abril, el pico de los cultivos, de las campañas 2022, 2023 y 2024 (2023–2025), con nubes y sombras eliminadas. Bandas: rojo = SWIR1, verde = NIR, azul = rojo. La vegetación verde (cultivos, bofedales) aparece en verde vivo; el suelo desnudo, en rosado o marrón; el agua, en azul oscuro o negro. Ayuda a reconocer las parcelas al validar.</li>
         <li><b>Mapas base</b>: Esri, Maxar, Earthstar Geographics; © OpenStreetMap.</li>
       </ul>
       <h4>Notas</h4>
@@ -222,11 +225,13 @@ window.I18N = {
       cropland_2024: ['Cropland map 2024', 'TRANSCEND (UoM) · annual map, 30 m'],
       cropland_2023: ['Cropland map 2023', 'TRANSCEND (UoM) · annual map, 30 m'],
       cropland_2022: ['Cropland map 2022', 'TRANSCEND (UoM) · annual map, 30 m'],
+      falsecolor: ['False-colour image (SWIR/NIR/Red)', 'HLS (NASA) · Jan–Apr median 2023–2025, 30 m'],
     },
     cls: {
       mun: 'Municipality (Bolivia) / district (Peru)', basinLine: 'Basin boundary',
       trunk: 'National trunk road', primary: 'Primary road', secondary: 'Secondary road',
       city: 'City', town: 'Town', cropland: 'Cropland in 2 or more of the 3 years (2022–2024)', croplandYear: 'Cropland in',
+      fcVeg: 'Green vegetation (crops, wetlands)', fcSoil: 'Bare soil / dry vegetation', fcWater: 'Water (dark/blue)',
     },
     pp: {
       municipality: 'Municipality', district: 'District', road: 'Road', place: 'Settlement',
@@ -332,6 +337,7 @@ window.I18N = {
         <li><b>Municipalities and districts</b>: Bolivia, municipalities 2024; Peru, districts (adm3 boundaries, per_admin_boundaries). Those with at least 1% of their area in the basin are shown.</li>
         <li><b>Roads and settlements</b>: © OpenStreetMap contributors (ODbL), extracted 2 Nov 2026.</li>
         <li><b>Cropland map 2022–2024</b>: produced by the TRANSCEND project (The University of Manchester) from HLS (Harmonized Landsat Sentinel-2) imagery using supervised classification with the Random Forest machine-learning algorithm; 30 m resolution. It is a composite of the 2022, 2023 and 2024 annual maps: a pixel is cropland when it was classified as cropland in at least 2 of the 3 years. This is the map being validated in the field. The individual annual maps are also available as layers (off by default) for comparison.</li>
+        <li><b>False-colour image (SWIR/NIR/Red)</b>: median of HLS Landsat images (NASA, 30 m) from January to April, the crop peak, of the 2022, 2023 and 2024 seasons (2023–2025), with clouds and shadows removed. Bands: red = SWIR1, green = NIR, blue = red. Green vegetation (crops, wetlands) appears bright green; bare soil pink or brown; water dark blue or black. It helps recognise fields when validating.</li>
         <li><b>Base maps</b>: Esri, Maxar, Earthstar Geographics; © OpenStreetMap.</li>
       </ul>
       <h4>Notes</h4>
