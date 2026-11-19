@@ -37,4 +37,17 @@ async function rpc(fn, corpo) {
   return txt ? JSON.parse(txt) : null;
 }
 
-module.exports = { rpc, configurado, CHAVE };
+// Lectura mínima (1 id, sin datos personales) para comprobar el banco y mantener
+// el proyecto gratuito activo (Supabase pausa tras ~7 días sin actividad). No escribe nada.
+async function ping() {
+  if (!configurado) return false;
+  const h = { apikey: CHAVE };
+  if (CHAVE.startsWith('eyJ')) h.Authorization = `Bearer ${CHAVE}`;
+  const res = await fetch(`${URL_DB}/rest/v1/validations?select=id&limit=1`, {
+    headers: h, signal: AbortSignal.timeout(10000),
+  });
+  await res.arrayBuffer();
+  return res.ok;
+}
+
+module.exports = { rpc, ping, configurado, CHAVE };

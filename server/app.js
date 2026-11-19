@@ -62,6 +62,20 @@ module.exports = function criarApp() {
 
   app.get('/healthz', (req, res) => res.json({ ok: true }));
 
+  // Ping externo (UptimeRobot/cron-job.org cada ~10 min): mantiene despierto el
+  // servicio en Render y activo el banco en Supabase. Solo lee; el resultado se
+  // guarda 60 s, así que llamadas repetidas no generan más consultas al banco.
+  let pingCache = { em: 0, ok: false };
+  app.get('/healthz/db', async (req, res) => {
+    if (Date.now() - pingCache.em > 60 * 1000) {
+      let ok = false;
+      try { ok = await supabase.ping(); } catch (e) { ok = false; }
+      pingCache = { em: Date.now(), ok };
+    }
+    res.set('Cache-Control', 'no-store');
+    res.status(pingCache.ok ? 200 : 503).json({ ok: pingCache.ok });
+  });
+
   // ---------------------------------------------------------------- API
   const api = express.Router();
 
