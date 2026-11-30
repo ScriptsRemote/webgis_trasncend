@@ -85,6 +85,12 @@ ni correo) y acepta el uso de sus respuestas. Marca un **punto** (recomendado: c
    (`water_source`), uno o más.
 3. **Si no:** cobertura del suelo (`land_cover`; `otro` + `land_cover_other`).
 
+**En el campo (GPS):** el botón «Punto en mi ubicación (GPS)» (panel Validar y barra del mapa) usa la ubicación del
+celular, muestra la precisión en tiempo real y abre el mismo cuestionario; el botón de mira en el mapa solo muestra
+«Mi ubicación». Requiere https (el sitio en Render) o localhost, y el permiso de ubicación del navegador. Puntos fuera
+de la región de la cuenca no se aceptan. La precisión (`gps_accuracy`, m) queda en el aparato y en el GeoJSON
+descargado (`location_source`, `gps_accuracy_m`); **no se envía al banco** (sería necesaria una columna nueva).
+
 Sin internet el registro queda «pendiente» y se envía solo cuando vuelve la conexión.
 
 | Campo | Valores |
@@ -123,6 +129,7 @@ Webgis/
 │   ├── css/style.css     estilo (patrón de la Plataforma AmbGEO, colores UoM)
 │   ├── js/app.js         mapa, capas, búsqueda, consulta por clic
 │   ├── js/validacao.js   validación en campo (registro, dibujo, envío a /api)
+│   ├── js/localizacao.js ubicación del aparato (GPS): botón «Mi ubicación» y APP.gps para validacao.js
 │   ├── js/i18n.js        textos ES / EN
 │   ├── js/tema.js        tema claro / oscuro
 │   ├── vendor/           Leaflet 1.9.4, Leaflet-Geoman 2.17

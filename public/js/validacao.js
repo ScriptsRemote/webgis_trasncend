@@ -1,8 +1,9 @@
 /* =============================================================================
    validacao.js — TRANSCEND WebGIS
    Validación del mapa de cultivo en campo: el usuario indica su perfil (solo
-   institución y cargo general, sin datos personales), marca un punto o dibuja
-   un polígono (Leaflet-Geoman) y responde un cuestionario corto:
+   institución y cargo general, sin datos personales), marca un punto (en el
+   mapa o en su ubicación GPS, js/localizacao.js) o dibuja un polígono
+   (Leaflet-Geoman) y responde un cuestionario corto:
      1. ¿Es tierra de cultivo? (sí / no)
      sí → cultivos principales (lista, con «no sé») y acceso a riego
           (sí → tipo de riego y fuente del agua · no = secano · no sé)
@@ -40,6 +41,8 @@
   const categoria = (r) => (r.is_cropland ? ({ si: 'cult_riego', no: 'cult_secano' }[r.irrigation] || 'cult_nosabe') : r.land_cover);
   // Tamaño de los polígonos (ha): se recomienda de 1 a 25; más de 500 no se acepta (tampoco en el servidor ni en el banco)
   const AREA_MIN = 1, AREA_REC = 25, AREA_MAX = 500;
+  // Región aceptada (igual que server/validar.js y setup.sql) y precisión GPS considerada buena (≈ 1 píxel de 30 m)
+  const REGIAO = [-74, -22, -64, -12], GPS_BOM = 30;
 
   // ------------------------------------------------------------------ armazenamento local
   const K_USER = 'transcend-webgis:usuario', K_REG = 'transcend-webgis:validaciones', K_CLI = 'transcend-webgis:cliente';
@@ -188,6 +191,7 @@
       [t.qSource, esc(lista(r.water_source, t.sources))],
       [t.coverLabel, r.is_cropland ? null : esc(rotuloCobertura(r))],
       [t.area, g.type === 'Polygon' ? `${APP.nf(areaHa(g), 2)} ha` : null],
+      [t.gpsLabel, r.gps_accuracy != null ? `±${r.gps_accuracy} m` : null],
       [t.notes, esc(r.notes)],
       [t.created, esc(new Date(r.created_at).toLocaleString(APP.lang() === 'es' ? 'es-PE' : 'en-GB'))],
       [t.status, esc(rotuloEstado(r))],
@@ -238,18 +242,39 @@
   });
   const barra = document.getElementById('barra-desenho');
   let modo = null, formAberto = false, temp = null;
+  // Modo «gps»: punto en la ubicación del aparato (js/localizacao.js)
+  let pararGps = null, fixGps = null, erroGps = null;
 
   function desenhar(tipo) {
     if (!registrado()) { abrirUsuario(() => desenhar(tipo)); return; }
     parar();
     modo = tipo; map._bloquearConsulta = true;
-    map.pm.enableDraw(tipo === 'ponto' ? 'CircleMarker' : 'Polygon');
+    if (tipo === 'gps') {
+      fixGps = null; erroGps = null;
+      pararGps = APP.gps.seguir((p, e) => {
+        if (modo !== 'gps') return;
+        fixGps = p; erroGps = e;
+        if (e && (e.code === 0 || e.code === 1)) { alert(APP.gps.erro(e)); parar(); return; }
+        renderBarra();
+      });
+    } else map.pm.enableDraw(tipo === 'ponto' ? 'CircleMarker' : 'Polygon');
     renderBarra();
   }
   function parar() {
     if (map.pm.globalDrawModeEnabled()) map.pm.disableDraw();
+    if (pararGps) { const f = pararGps; pararGps = null; f(); }
     modo = null; renderBarra();
     if (!formAberto) map._bloquearConsulta = false;
+  }
+  // «Usar esta ubicación»: crea el punto y abre el mismo cuestionario
+  function usarGps() {
+    const p = fixGps;
+    if (!p) return;
+    if (p.lon < REGIAO[0] || p.lon > REGIAO[2] || p.lat < REGIAO[1] || p.lat > REGIAO[3]) { alert(T().gpsOutside); return; }
+    parar();
+    temp = L.circleMarker([p.lat, p.lon], { pane: 'valid', renderer: rend, interactive: false,
+      radius: 7, color: '#ffcc33', weight: 2.5, fillColor: '#ffcc33', fillOpacity: 0.25 }).addTo(map);
+    abrirFormulario(null, { type: 'Point', coordinates: [+p.lon.toFixed(7), +p.lat.toFixed(7)] }, { gps_accuracy: p.acc });
   }
   map.on('pm:drawend', () => { modo = null; renderBarra(); if (!formAberto) setTimeout(() => { map._bloquearConsulta = formAberto; }, 0); });
   map.on('pm:create', (e) => {
@@ -266,8 +291,26 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modo && !formAberto) parar(); });
 
   function renderBarra() {
-    if (!modo) { barra.hidden = true; return; }
+    if (!modo) { barra.hidden = true; barra.dataset.modo = ''; return; }
     const t = T();
+    if (modo === 'gps') {
+      // Se actualiza con cada lectura del GPS: solo cambian el texto y el botón (no se rehace la barra,
+      // para no perder un toque en «Usar esta ubicación»)
+      const p = fixGps;
+      const msg = p ? fmt(p.acc > GPS_BOM ? t.gpsWeak : t.gpsFound, { m: p.acc })
+        : erroGps ? APP.gps.erro(erroGps) : t.gpsSearching;
+      if (barra.dataset.modo !== 'gps') {
+        barra.innerHTML = `<span></span>
+          <button type="button" class="btn" data-b="usar">${esc(t.gpsUse)}</button>
+          <button type="button" class="btn btn-sec" data-b="cancelar">${esc(t.cancel)}</button>`;
+        barra.dataset.modo = 'gps';
+      }
+      barra.querySelector('span').textContent = msg;
+      barra.querySelector('[data-b="usar"]').disabled = !p;
+      barra.hidden = false;
+      return;
+    }
+    barra.dataset.modo = modo;
     barra.innerHTML = `<span>${esc(modo === 'ponto' ? t.hintPoint : t.hintPolygon)}</span>
       ${modo === 'poligono' ? `<button type="button" class="btn btn-sec" data-b="desfazer">${esc(t.undo)}</button>
         <button type="button" class="btn" data-b="terminar">${esc(t.finish)}</button>` : ''}
@@ -279,6 +322,7 @@
     const b = e.target.closest('[data-b]'); if (!b) return;
     const d = map.pm.Draw.Polygon;
     if (b.dataset.b === 'cancelar') parar();
+    else if (b.dataset.b === 'usar') usarGps();
     else if (b.dataset.b === 'desfazer' && d._removeLastVertex) d._removeLastVertex();
     else if (b.dataset.b === 'terminar' && d._finishShape) d._finishShape();
   });
@@ -286,12 +330,13 @@
   // Botones en el mapa (útiles en el celular, con el menú recogido)
   const ICON_PONTO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.3"/></svg>';
   const ICON_POL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7.5l9-3.5 6 8-5 8-10-3.5z" stroke-linejoin="round"/><circle cx="5" cy="7.5" r="1.7" fill="currentColor"/><circle cx="14" cy="4" r="1.7" fill="currentColor"/><circle cx="20" cy="12" r="1.7" fill="currentColor"/><circle cx="15" cy="20" r="1.7" fill="currentColor"/><circle cx="5" cy="16.5" r="1.7" fill="currentColor"/></svg>';
+  const ICON_GPS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" stroke-linejoin="round"/><path d="M12 6.5v2M12 11.5v2M8.5 10h2M13.5 10h2" stroke-linecap="round"/></svg>';
   const ICON_ENVIAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7z" stroke-linejoin="round" stroke-linecap="round"/></svg>';
   const CtrlVal = L.Control.extend({
     options: { position: 'topright' },
     onAdd() {
       const d = L.DomUtil.create('div', 'leaflet-bar ctrl-val');
-      d.innerHTML = `<a href="#" role="button" data-tipo="ponto">${ICON_PONTO}</a><a href="#" role="button" data-tipo="poligono">${ICON_POL}</a>`;
+      d.innerHTML = `<a href="#" role="button" data-tipo="ponto">${ICON_PONTO}</a><a href="#" role="button" data-tipo="gps">${ICON_GPS}</a><a href="#" role="button" data-tipo="poligono">${ICON_POL}</a>`;
       d.querySelectorAll('a').forEach((a) => L.DomEvent.on(a, 'click', (e) => { L.DomEvent.preventDefault(e); desenhar(a.dataset.tipo); }));
       L.DomEvent.disableClickPropagation(d);
       this._d = d;
@@ -300,7 +345,7 @@
     titulos() {
       const t = T();
       this._d.querySelectorAll('a').forEach((a) => {
-        const s = a.dataset.tipo === 'ponto' ? t.ctrlPoint : t.ctrlPolygon;
+        const s = { ponto: t.ctrlPoint, gps: t.ctrlGps, poligono: t.ctrlPolygon }[a.dataset.tipo];
         a.title = s; a.setAttribute('aria-label', s);
       });
     },
@@ -352,12 +397,14 @@
   const checks = (nome, ops, rot, sel, grade) => `<div class="opcoes${grade ? ' opcoes-grade' : ''}" data-grupo="${nome}">${ops.map((k) => `<label class="opcao"><input type="checkbox" name="${nome}" value="${k}"${(sel || []).includes(k) ? ' checked' : ''}><span>${esc(rot[k])}</span></label>`).join('')}</div>`;
 
   // r: registro existente (editar) o null (nuevo, con la geometría recién dibujada)
-  function abrirFormulario(r, geom) {
+  // extra: { gps_accuracy } cuando el punto viene del GPS
+  function abrirFormulario(r, geom, extra) {
     const t = T(), g = r ? r.geometry : geom, x = r || {};
+    const precisao = r ? r.gps_accuracy : (extra || {}).gps_accuracy;
     formAberto = true; map._bloquearConsulta = true;
     const ha = areaHa(g);
     const sub = g.type === 'Point'
-      ? `${t.point} · ${g.coordinates[1].toFixed(5)}, ${g.coordinates[0].toFixed(5)}`
+      ? `${t.point} · ${g.coordinates[1].toFixed(5)}, ${g.coordinates[0].toFixed(5)}${precisao != null ? ` · GPS ±${precisao} m` : ''}`
       : `${t.polygon} · ${APP.nf(ha, 2)} ha`;
     const aviso = g.type !== 'Polygon' ? '' : ha < AREA_MIN ? t.sizeSmall : ha > AREA_REC ? t.sizeLarge : '';
     const simNao = r ? (x.is_cropland ? 'si' : 'no') : null;
@@ -444,7 +491,7 @@
         registros.push(Object.assign({
           id: uuid(), client_id: cliente, created_at: agora, consent_at: usuario.consentimento,
           institution: usuario.inst, job_title: usuario.cargo,
-          geometry: g, lang: APP.lang(),
+          geometry: g, lang: APP.lang(), gps_accuracy: precisao != null ? precisao : null,
         }, dados));
       }
       salvarRegistros(); dlgVal.close();
@@ -494,6 +541,7 @@
       <div class="val-ferr">
         <button type="button" class="btn" data-acao="ponto">${ICON_PONTO}<span>${esc(t.drawPoint)}</span></button>
         <button type="button" class="btn btn-sec" data-acao="poligono">${ICON_POL}<span>${esc(t.drawPolygon)}</span></button>
+        <button type="button" class="btn btn-sec val-gps" data-acao="gps">${ICON_GPS}<span>${esc(t.drawGps)}</span></button>
       </div>
       ${envio}
       ${estado}
@@ -517,7 +565,7 @@
     if (a) {
       const acao = a.dataset.acao;
       if (acao === 'usuario') abrirUsuario();
-      else if (acao === 'ponto' || acao === 'poligono') desenhar(acao);
+      else if (acao === 'ponto' || acao === 'poligono' || acao === 'gps') desenhar(acao);
       else if (acao === 'enviar') sincronizar();
       else if (acao === 'enviar-rascunhos') enviarRascunhos();
       else if (acao === 'baixar') baixar();
@@ -535,6 +583,7 @@
       irrigation: r.irrigation, irrigation_type: r.irrigation_type, water_source: r.water_source,
       land_cover: r.land_cover, land_cover_other: r.land_cover_other, notes: r.notes,
       area_ha: r.geometry.type === 'Polygon' ? +areaHa(r.geometry).toFixed(4) : null,
+      location_source: r.gps_accuracy != null ? 'gps' : 'map', gps_accuracy_m: r.gps_accuracy != null ? r.gps_accuracy : null,
       institution: r.institution, job_title: r.job_title,
       created_at: r.created_at, updated_at: r.updated_at,
     } })) };
@@ -548,6 +597,7 @@
   // ------------------------------------------------------------------ idioma e início
   function aplicarIdioma() {
     map.pm.setLang(APP.lang() === 'es' ? 'es' : 'en');
+    barra.dataset.modo = '';   // rehace la barra con el idioma nuevo
     ctrlVal.titulos(); renderBarra(); render();
   }
   document.addEventListener('transcend:lang', aplicarIdioma);

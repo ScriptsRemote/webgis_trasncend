@@ -79,6 +79,18 @@ window.I18N = {
       point: 'Punto', polygon: 'Polígono',
       drawPoint: 'Marcar punto', drawPolygon: 'Dibujar polígono',
       ctrlPoint: 'Validar con un punto', ctrlPolygon: 'Validar con un polígono',
+      drawGps: 'Punto en mi ubicación (GPS)', ctrlGps: 'Validar con un punto en mi ubicación (GPS)',
+      ctrlLocate: 'Mostrar mi ubicación',
+      gpsSearching: 'Buscando su ubicación…',
+      gpsFound: 'Su ubicación · precisión ±{m} m',
+      gpsWeak: 'Precisión baja (±{m} m): espere unos segundos al aire libre, lejos de edificios.',
+      gpsUse: 'Usar esta ubicación', gpsLabel: 'Precisión GPS',
+      gpsOutside: 'Su ubicación está fuera de la región de la cuenca del Titicaca y no se puede registrar.',
+      gpsDenied: 'El navegador no tiene permiso para usar su ubicación. Permítalo en la configuración del sitio (el candado junto a la dirección) e intente de nuevo.',
+      gpsUnavailable: 'No se pudo obtener la ubicación. Verifique que la ubicación (GPS) del celular esté encendida.',
+      gpsTimeout: 'Todavía sin señal GPS… intente al aire libre, lejos de edificios.',
+      gpsInsecure: 'La ubicación solo funciona en el sitio publicado (https).',
+      gpsUnsupported: 'Este navegador no ofrece la ubicación.',
       hintPoint: 'Haga clic en el centro de un área homogénea (de al menos ~100 × 100 m).',
       hintPolygon: 'Contorne un área homogénea de 1 a 25 ha (máx. 500 ha). Clic en el primer vértice o en «Terminar» para cerrar.',
       undo: 'Deshacer vértice', finish: 'Terminar', cancel: 'Cancelar', save: 'Guardar',
@@ -86,6 +98,7 @@ window.I18N = {
       guide: `<ul>
         <li><b>Punto (recomendado):</b> más rápido y preciso. Colóquelo en el <b>centro de un área homogénea</b> de al menos ~100 × 100 m (≈ 1 ha, unos 3 × 3 píxeles del mapa de 30 m), lejos de bordes, caminos y casas.</li>
         <li><b>Polígono:</b> para un área homogénea bien delimitada (una parcela o un grupo de parcelas con el mismo uso). Tamaño recomendado: <b>de 1 a 25 ha</b> (de 100 × 100 m a 500 × 500 m). No se aceptan polígonos de más de <b>500 ha</b>: divida las áreas grandes.</li>
+        <li><b>En el campo:</b> «Punto en mi ubicación (GPS)» marca el lugar donde usted está, con el mismo cuestionario. Párese <b>dentro</b> del área homogénea (no en el camino ni en el borde) y espere a que la precisión baje de ~30 m. Funciona sin internet: el registro se envía cuando vuelva la conexión.</li>
         <li><b>Un registro = una sola cobertura.</b> Si el área mezcla cultivo y no cultivo, haga registros separados.</li>
       </ul>`,
       userTitle: 'Su perfil',
@@ -251,6 +264,18 @@ window.I18N = {
       point: 'Point', polygon: 'Polygon',
       drawPoint: 'Place point', drawPolygon: 'Draw polygon',
       ctrlPoint: 'Validate with a point', ctrlPolygon: 'Validate with a polygon',
+      drawGps: 'Point at my location (GPS)', ctrlGps: 'Validate with a point at my location (GPS)',
+      ctrlLocate: 'Show my location',
+      gpsSearching: 'Finding your location…',
+      gpsFound: 'Your location · accuracy ±{m} m',
+      gpsWeak: 'Low accuracy (±{m} m): wait a few seconds in the open, away from buildings.',
+      gpsUse: 'Use this location', gpsLabel: 'GPS accuracy',
+      gpsOutside: 'Your location is outside the Lake Titicaca basin region and cannot be recorded.',
+      gpsDenied: 'The browser is not allowed to use your location. Allow it in the site settings (the padlock next to the address) and try again.',
+      gpsUnavailable: 'Could not get your location. Check that location (GPS) is turned on on your phone.',
+      gpsTimeout: 'Still no GPS signal… try in the open, away from buildings.',
+      gpsInsecure: 'Location only works on the published site (https).',
+      gpsUnsupported: 'This browser does not provide location.',
       hintPoint: 'Click in the centre of a uniform area (at least ~100 × 100 m).',
       hintPolygon: 'Outline a uniform area of 1 to 25 ha (max. 500 ha). Click the first vertex or “Finish” to close.',
       undo: 'Undo vertex', finish: 'Finish', cancel: 'Cancel', save: 'Save',
@@ -258,6 +283,7 @@ window.I18N = {
       guide: `<ul>
         <li><b>Point (recommended):</b> quicker and more precise. Place it in the <b>centre of a uniform area</b> of at least ~100 × 100 m (≈ 1 ha, about 3 × 3 pixels of the 30 m map), away from edges, roads and houses.</li>
         <li><b>Polygon:</b> for a clearly bounded uniform area (one field or a group of fields with the same use). Recommended size: <b>1 to 25 ha</b> (100 × 100 m to 500 × 500 m). Polygons larger than <b>500 ha</b> are not accepted: split large areas.</li>
+        <li><b>In the field:</b> “Point at my location (GPS)” marks where you are standing, with the same questionnaire. Stand <b>inside</b> the uniform area (not on the road or at the edge) and wait until the accuracy is below ~30 m. It works offline: the record is sent when the connection returns.</li>
         <li><b>One record = one land cover.</b> If the area mixes cropland and non-cropland, make separate records.</li>
       </ul>`,
       userTitle: 'Your profile',
