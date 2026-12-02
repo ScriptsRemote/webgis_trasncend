@@ -53,7 +53,9 @@ window.I18N = {
       cropland_2024: ['Mapa de cultivo 2024', 'TRANSCEND (UoM) · mapa anual, 30 m'],
       cropland_2023: ['Mapa de cultivo 2023', 'TRANSCEND (UoM) · mapa anual, 30 m'],
       cropland_2022: ['Mapa de cultivo 2022', 'TRANSCEND (UoM) · mapa anual, 30 m'],
-      falsecolor: ['Imagen falso color (SWIR/NIR/Rojo)', 'HLS (NASA) · mediana ene–abr 2023–2025, 30 m'],
+      falsecolor_2025_11: ['Falso color · noviembre 2025', 'HLS (NASA) · SWIR/NIR/Rojo, mediana del mes, 30 m'],
+      falsecolor_2025_10: ['Falso color · octubre 2025', 'HLS (NASA) · SWIR/NIR/Rojo, mediana del mes, 30 m'],
+      falsecolor_2025_09: ['Falso color · septiembre 2025', 'HLS (NASA) · SWIR/NIR/Rojo, mediana del mes, 30 m'],
     },
     cls: {
       mun: 'Municipio (Bolivia) / distrito (Perú)', basinLine: 'Límite de la cuenca',
@@ -99,6 +101,7 @@ window.I18N = {
         <li><b>Punto (recomendado):</b> más rápido y preciso. Colóquelo en el <b>centro de un área homogénea</b> de al menos ~100 × 100 m (≈ 1 ha, unos 3 × 3 píxeles del mapa de 30 m), lejos de bordes, caminos y casas.</li>
         <li><b>Polígono:</b> para un área homogénea bien delimitada (una parcela o un grupo de parcelas con el mismo uso). Tamaño recomendado: <b>de 1 a 25 ha</b> (de 100 × 100 m a 500 × 500 m). No se aceptan polígonos de más de <b>500 ha</b>: divida las áreas grandes.</li>
         <li><b>En el campo:</b> «Punto en mi ubicación (GPS)» marca el lugar donde usted está, con el mismo cuestionario. Párese <b>dentro</b> del área homogénea (no en el camino ni en el borde) y espere a que la precisión baje de ~30 m. Funciona sin internet: el registro se envía cuando vuelva la conexión.</li>
+        <li><b>Mapa sin señal:</b> el aparato guarda las imágenes del mapa base que ya se abrieron. Antes de salir, con internet, recorra con zoom cercano las zonas que va a visitar. Sin señal, donde falte una imagen de zoom cercano se ve la de un zoom menor, ampliada.</li>
         <li><b>Un registro = una sola cobertura.</b> Si el área mezcla cultivo y no cultivo, haga registros separados.</li>
       </ul>`,
       userTitle: 'Su perfil',
@@ -178,7 +181,7 @@ window.I18N = {
         <li><b>Municipios y distritos</b>: Bolivia, municipios 2024; Perú, distritos (límites adm3, per_admin_boundaries). Se muestran los que tienen al menos 1 % de su superficie en la cuenca.</li>
         <li><b>Carreteras y localidades</b>: © colaboradores de OpenStreetMap (ODbL), extraídos el 2 nov. 2026.</li>
         <li><b>Mapa de cultivo 2022–2024</b>: producido por el proyecto TRANSCEND (The University of Manchester) con imágenes HLS (Harmonized Landsat Sentinel-2) y clasificación supervisada con el algoritmo de aprendizaje automático Random Forest; resolución de 30 m. Es un compuesto de los mapas anuales de 2022, 2023 y 2024: un píxel es cultivo cuando fue clasificado como cultivo en al menos 2 de los 3 años. Es el mapa que se valida en campo. Los mapas de cada año también están disponibles como capas (apagadas al abrir), para comparar.</li>
-        <li><b>Imagen falso color (SWIR/NIR/Rojo)</b>: mediana de las imágenes HLS Landsat (NASA, 30 m) de enero a abril, el pico de los cultivos, de las campañas 2022, 2023 y 2024 (2023–2025), con nubes y sombras eliminadas. Bandas: rojo = SWIR1, verde = NIR, azul = rojo. La vegetación verde (cultivos, bofedales) aparece en verde vivo; el suelo desnudo, en rosado o marrón; el agua, en azul oscuro o negro. Ayuda a reconocer las parcelas al validar.</li>
+        <li><b>Imágenes falso color (SWIR/NIR/Rojo), septiembre, octubre y noviembre de 2025</b>: una capa por mes, con la mediana de las imágenes HLS (NASA, Landsat y Sentinel-2 armonizados, 30 m) de ese mes, con nubes y sombras eliminadas. Las tres usan el mismo contraste, para poder compararlas. Bandas: rojo = SWIR1, verde = NIR, azul = rojo. La vegetación verde (cultivos, bofedales) aparece en verde vivo; el suelo desnudo, en rosado o marrón; el agua, en azul oscuro o negro. Ayuda a reconocer las parcelas al validar.</li>
         <li><b>Mapas base</b>: Esri, Maxar, Earthstar Geographics; © OpenStreetMap.</li>
       </ul>
       <h4>Notas</h4>
@@ -238,7 +241,9 @@ window.I18N = {
       cropland_2024: ['Cropland map 2024', 'TRANSCEND (UoM) · annual map, 30 m'],
       cropland_2023: ['Cropland map 2023', 'TRANSCEND (UoM) · annual map, 30 m'],
       cropland_2022: ['Cropland map 2022', 'TRANSCEND (UoM) · annual map, 30 m'],
-      falsecolor: ['False-colour image (SWIR/NIR/Red)', 'HLS (NASA) · Jan–Apr median 2023–2025, 30 m'],
+      falsecolor_2025_11: ['False colour · November 2025', 'HLS (NASA) · SWIR/NIR/Red, monthly median, 30 m'],
+      falsecolor_2025_10: ['False colour · October 2025', 'HLS (NASA) · SWIR/NIR/Red, monthly median, 30 m'],
+      falsecolor_2025_09: ['False colour · September 2025', 'HLS (NASA) · SWIR/NIR/Red, monthly median, 30 m'],
     },
     cls: {
       mun: 'Municipality (Bolivia) / district (Peru)', basinLine: 'Basin boundary',
@@ -284,6 +289,7 @@ window.I18N = {
         <li><b>Point (recommended):</b> quicker and more precise. Place it in the <b>centre of a uniform area</b> of at least ~100 × 100 m (≈ 1 ha, about 3 × 3 pixels of the 30 m map), away from edges, roads and houses.</li>
         <li><b>Polygon:</b> for a clearly bounded uniform area (one field or a group of fields with the same use). Recommended size: <b>1 to 25 ha</b> (100 × 100 m to 500 × 500 m). Polygons larger than <b>500 ha</b> are not accepted: split large areas.</li>
         <li><b>In the field:</b> “Point at my location (GPS)” marks where you are standing, with the same questionnaire. Stand <b>inside</b> the uniform area (not on the road or at the edge) and wait until the accuracy is below ~30 m. It works offline: the record is sent when the connection returns.</li>
+        <li><b>Map without signal:</b> the device keeps the base-map imagery you have already opened. Before going out, while online, browse the areas you will visit at close zoom. Without signal, where a close-zoom image is missing, a lower zoom is shown enlarged.</li>
         <li><b>One record = one land cover.</b> If the area mixes cropland and non-cropland, make separate records.</li>
       </ul>`,
       userTitle: 'Your profile',
@@ -363,7 +369,7 @@ window.I18N = {
         <li><b>Municipalities and districts</b>: Bolivia, municipalities 2024; Peru, districts (adm3 boundaries, per_admin_boundaries). Those with at least 1% of their area in the basin are shown.</li>
         <li><b>Roads and settlements</b>: © OpenStreetMap contributors (ODbL), extracted 2 Nov 2026.</li>
         <li><b>Cropland map 2022–2024</b>: produced by the TRANSCEND project (The University of Manchester) from HLS (Harmonized Landsat Sentinel-2) imagery using supervised classification with the Random Forest machine-learning algorithm; 30 m resolution. It is a composite of the 2022, 2023 and 2024 annual maps: a pixel is cropland when it was classified as cropland in at least 2 of the 3 years. This is the map being validated in the field. The individual annual maps are also available as layers (off by default) for comparison.</li>
-        <li><b>False-colour image (SWIR/NIR/Red)</b>: median of HLS Landsat images (NASA, 30 m) from January to April, the crop peak, of the 2022, 2023 and 2024 seasons (2023–2025), with clouds and shadows removed. Bands: red = SWIR1, green = NIR, blue = red. Green vegetation (crops, wetlands) appears bright green; bare soil pink or brown; water dark blue or black. It helps recognise fields when validating.</li>
+        <li><b>False-colour images (SWIR/NIR/Red), September, October and November 2025</b>: one layer per month, with the median of that month's HLS images (NASA, harmonised Landsat and Sentinel-2, 30 m), with clouds and shadows removed. All three use the same contrast so they can be compared. Bands: red = SWIR1, green = NIR, blue = red. Green vegetation (crops, wetlands) appears bright green; bare soil pink or brown; water dark blue or black. It helps recognise fields when validating.</li>
         <li><b>Base maps</b>: Esri, Maxar, Earthstar Geographics; © OpenStreetMap.</li>
       </ul>
       <h4>Notes</h4>

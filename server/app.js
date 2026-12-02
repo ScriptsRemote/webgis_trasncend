@@ -28,7 +28,7 @@ const CSP = {
   scriptSrc: ["'self'"],
   styleSrc: ["'self'", "'unsafe-inline'"],          // Leaflet posiciona el mapa con atributos style
   imgSrc: ["'self'", 'data:', 'blob:', 'https://server.arcgisonline.com', 'https://tile.openstreetmap.org'],
-  connectSrc: ["'self'"],
+  connectSrc: ["'self'", 'https://server.arcgisonline.com', 'https://tile.openstreetmap.org'],   // sw.js guarda las teselas de mapa base
   fontSrc: ["'self'"],
   objectSrc: ["'none'"],
   baseUri: ["'self'"],

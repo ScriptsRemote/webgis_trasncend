@@ -66,7 +66,7 @@ pendientes en el navegador. Abrir `public/index.html` con doble clic también fu
 | Ciudades y pueblos | `public/data/places.js` | © OpenStreetMap |
 | **Mapa de cultivo 2022–2024** (única capa agrícola) | `public/tiles/cropland/` | **Proyecto TRANSCEND (UoM)**: imágenes HLS + clasificación supervisada Random Forest (machine learning), 30 m. Compuesto de los mapas anuales 2022, 2023 y 2024: cultivo cuando es cultivo en al menos 2 de los 3 años. Es el mapa que se valida |
 | Mapas de cultivo 2024, 2023 y 2022 (apagados al abrir) | `public/tiles/cropland_<año>/` | Mapas anuales TRANSCEND (UoM), para comparar con el compuesto |
-| Imagen falso color SWIR/NIR/Rojo (apagada al abrir) | `public/tiles/falsecolor/` (WebP) | HLS L30 v002 (NASA, vía Google Earth Engine), mediana ene–abr de las campañas 2022–2024 (2023–2025), Fmask; R = B6, G = B5, B = B4. Debajo de los mapas de cultivo, como apoyo a la validación |
+| Imágenes falso color SWIR/NIR/Rojo de sep., oct. y nov. 2025, una capa por mes (apagadas al abrir) | `public/tiles/falsecolor_2025_<mes>/` (WebP) | HLS v002 L30 + S30 (NASA, Landsat y Sentinel-2 armonizados, vía Google Earth Engine), mediana de cada mes, Fmask, mismo contraste en los tres meses; R = SWIR1, G = NIR, B = Rojo. Debajo de los mapas de cultivo, como apoyo a la validación |
 
 Las capas agrícolas del pre-survey (Living Lab/Perú, áreas clasificadas de Bolivia, TDPS) ya no se muestran, para
 que quede claro qué mapa se está validando.
@@ -132,9 +132,10 @@ Webgis/
 │   ├── js/localizacao.js ubicación del aparato (GPS): botón «Mi ubicación» y APP.gps para validacao.js
 │   ├── js/i18n.js        textos ES / EN
 │   ├── js/tema.js        tema claro / oscuro
+│   ├── sw.js             uso sin internet: guarda el sitio y las teselas de mapa base ya vistas
 │   ├── vendor/           Leaflet 1.9.4, Leaflet-Geoman 2.17
 │   ├── data/             capas vectoriales + meta.js + download/*.geojson
-│   ├── tiles/            teselas (z5–z12): cultivo 2022–2024 y cada año (PNG), falso color (WebP)
+│   ├── tiles/            teselas (z5–z12): cultivo 2022–2024 y cada año (PNG), falso color por mes (WebP)
 │   └── assets/           logo
 ├── supabase/setup.sql    tabla, funciones y permisos del banco (PostGIS)
 ├── render.yaml           configuración de Render
@@ -153,13 +154,24 @@ El script lee `Bolivia/data/Bolivia_data.gpkg`, `Peru/data/Peru_data.gpkg`, `sha
 y `shared/Cropland_{2022,2023,2024}_basin.tif` (copiados de `1_First_Derivable/Titicaca-new/result/<año>/`; con ellos
 crea el compuesto `shared/Cropland_2022_2024_basin.tif`), recorta a la cuenca, simplifica (≈ 10 m) y escribe `public/data/` y `public/tiles/`.
 
-La imagen en falso color se genera aparte, con Google Earth Engine (cuenta autenticada; ~8 min, ~22 MB):
+Las imágenes en falso color se generan aparte, con Google Earth Engine (cuenta autenticada; ~8 min y ~17 MB por mes).
+Los meses están en `MESES` del script; para agregar o quitar un mes, cambie también la lista en `public/js/app.js`
+y los nombres en `public/js/i18n.js`. Si se regenera un mes ya publicado, suba `VERSAO_TILES` en `public/sw.js`
+(y cambie el nombre de la carpeta o agregue un `?v=` en `app.js`: el navegador guarda `tiles/` por 7 días):
 
 ```
 pip install earthengine-api geopandas pillow
-python scripts/build_falsecolor_tiles.py --amostra   (solo estima el tamaño)
-python scripts/build_falsecolor_tiles.py
+python scripts/build_falsecolor_tiles.py --amostra   (cobertura sin nubes y tamaño estimado de cada mes)
+python scripts/build_falsecolor_tiles.py             (todos los meses; o un mes: ... 2025_10)
 ```
+
+## Uso sin internet
+
+`public/sw.js` (service worker) guarda en el aparato las teselas de mapa base (Esri, OSM) que ya se abrieron, hasta
+~15 000 (las más antiguas se borran). Sin señal se muestran desde ahí y, si falta una de zoom cercano, se dibuja la de
+un zoom menor ampliada. No hay descarga de zonas en bloque, porque las condiciones de uso de Esri y OSM no lo permiten:
+antes de salir al campo, recorra con internet las zonas que va a visitar. El sitio (HTML/JS/datos) también abre sin
+señal. Con cada cambio en `public/`, suba `VERSAO_SITE` en `sw.js` (y el `?v=` de `index.html`).
 
 Notas: las geometrías están simplificadas para la web; para análisis use los GeoPackages originales.
 Las carreteras y localidades (OSM) vienen de `shared/osm_basin.gpkg`, descargado para toda la cuenca el 2 nov. 2026.

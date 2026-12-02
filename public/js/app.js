@@ -215,10 +215,12 @@
     ...[['2024', '#00a6ca'], ['2023', '#7570b3'], ['2022', '#d01c8b']].map(([ano, cor]) => ({
       id: `cropland_${ano}`, sec: 'secAgri', on: false, tiles: `tiles/cropland_${ano}/{z}/{x}/{y}.png`, opac: 0.85,
       attr: `Cropland ${ano}: TRANSCEND / UoM`, legend: (t) => [['area', cor, `${t.cls.croplandYear} ${ano}`]] })),
-    // Imagen en falsa color (SWIR1/NIR/Red, HLS, ene–abr 2023–2025), debajo de los mapas de cultivo (z: 0)
-    { id: 'falsecolor', sec: 'secAgri', on: false, tiles: 'tiles/falsecolor/{z}/{x}/{y}.webp', opac: 1, z: 0,
-      attr: 'HLS L30 (NASA) · TRANSCEND / UoM',
-      legend: (t) => [['area', '#7ddc3c', t.cls.fcVeg], ['area', '#c79a8c', t.cls.fcSoil], ['area', '#14204a', t.cls.fcWater]] },
+    // Imágenes en falsa color (SWIR1/NIR/Red, HLS), una por mes, debajo de los mapas de cultivo (z: 0).
+    // Se generan con scripts/build_falsecolor_tiles.py (MESES); el nombre y la fecha de cada una, en i18n.js.
+    ...['2025_11', '2025_10', '2025_09'].map((mes) => ({
+      id: `falsecolor_${mes}`, sec: 'secAgri', on: false, tiles: `tiles/falsecolor_${mes}/{z}/{x}/{y}.webp`, opac: 1, z: 0,
+      attr: 'HLS L30 + S30 (NASA) · TRANSCEND / UoM',
+      legend: (t) => [['area', '#7ddc3c', t.cls.fcVeg], ['area', '#c79a8c', t.cls.fcSoil], ['area', '#14204a', t.cls.fcWater]] })),
   ];
   const ST = {};   // estado: { on, opac, layer, loading }
   LAYERS.forEach((d) => { ST[d.id] = { on: d.on, opac: d.opac || 1, layer: null }; });
@@ -528,6 +530,12 @@
       document.dispatchEvent(new CustomEvent('transcend:pronto'));
     });
   window.TRANSCEND_MAP = map;
+
+  // Uso en campo sin internet (sw.js): guarda el sitio y las teselas de mapa base ya vistas
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    navigator.serviceWorker.register('sw.js').catch((e) => console.warn('sw:', e));
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => null);
+  }
   // Para los módulos que se cargan después (js/validacao.js)
   window.TRANSCEND_APP = { map, T, esc, nf, kv, lang: () => lang };
 }());
